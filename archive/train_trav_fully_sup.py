@@ -21,7 +21,7 @@ from tqdm import tqdm
 import wandb
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from utils.dataloader.dataloader import get_4fold_loaders
+from utils.dataloader.dataloader import get_unlabeled_loaders
 from models.builder import EncoderDecoder as segmodel
 from utils.dataloader.RGBXDataset import TravRGBDLabeledDataset
 
@@ -234,7 +234,7 @@ if __name__ == '__main__':
             scaler = torch.amp.GradScaler()
         model = compiled_model
         # train_loader, train_sampler = get_train_loader(engine, TravRGBDLabeledDataset, config)
-        folds = get_4fold_loaders(engine, TravRGBDLabeledDataset, config, 
+        folds = get_unlabeled_loaders(engine, TravRGBDLabeledDataset, config, 
                                   csv_file="/home/edward/data/segmentation_indoor_images/labeled_rgbd_pairs.csv")
         wandb.init(project="MM-FSS", config=config)
         for fold_idx, (train_loader, val_loader, train_sampler, val_sampler) in enumerate(folds):
