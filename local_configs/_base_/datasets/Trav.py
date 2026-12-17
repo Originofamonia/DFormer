@@ -1,3 +1,4 @@
+import socket
 # from .. import *
 import sys
 import os
@@ -10,7 +11,12 @@ from local_configs._base_ import *
 # Dataset config
 """Dataset Path"""
 C.dataset = f'Trav'
-C.root_dir = '/home/edward/data/trav'
+default_data_root = "/mnt/nas/data" if socket.gethostname() == "promaxgb10-aa7e" else "~/data"
+C.data_root = osp.abspath(osp.expanduser(os.getenv("DFORMER_DATA_ROOT", default_data_root)))
+C.root_dir = osp.join(C.data_root, "trav")
+C.labeled_csv = osp.join(C.data_root, "segmentation_indoor_images", "labeled_rgbd_pairs.csv")
+C.query_csv = osp.join(C.root_dir, "unlabeled_masks.csv")
+C.unlabeled_csv = osp.join(C.root_dir, "unlabeled_image_depth_pair.csv")
 C.scenes = ['erb', 'uc', 'wh']
 C.dataset_path = osp.join(C.root_dir)  #  "NYUDepthv2"
 C.rgb_root_folder = osp.join(C.dataset_path, "RGB")
@@ -103,8 +109,8 @@ def rename_path_csv():
     img: /home/edward/data/segmentation_indoor_images
     depth: /home/edward/data/extracted
     """
-    img_base = "/home/edward/data/segmentation_indoor_images"
-    depth_base = '/home/edward/data/extracted'
+    img_base = osp.join(C.data_root, "segmentation_indoor_images")
+    depth_base = osp.join(C.data_root, "extracted")
     dfs = ['df1.csv', 'df2.csv']
     for df_file in dfs:
         df_path = os.path.join(C.dataset_path, df_file)

@@ -1,11 +1,26 @@
+import socket
+
 from .._base_.datasets.Trav import *
 
 """ Settings for network, this would be different for each kind of model"""
-C.use_wandb = False
+C.use_wandb = True
 C.device = 'cuda:0'  # First visible GPU
-C.backbone = "DFormerTrav-Base"  # Remember change the path below.
-# C.pretrained_model = "checkpoints/pretrained/DFormerTrav_Base_epoch-1_miou_61.19.pt"
-C.pretrained_model = "checkpoints/trained/trav/DFormerTrav-Base_20250807-222159/epoch-20_miou_80.03.pt"
+C.backbone = "DFormerTrav-Base"
+
+# Override the checkpoint tree for a particular machine or run.
+checkpoint_root = os.getenv("DFORMER_CHECKPOINT_ROOT")
+if not checkpoint_root:
+    if socket.gethostname() == "promaxgb10-aa7e":
+        checkpoint_root = "/mnt/nas/checkpoints/DFormer/checkpoints"
+        if not osp.isdir(checkpoint_root):
+            raise FileNotFoundError(f"NAS checkpoint directory unavailable: {checkpoint_root}")
+    else:
+        checkpoint_root = osp.join(osp.dirname(__file__), "..", "..", "checkpoints")
+
+trav_dir = osp.abspath(osp.join(osp.expanduser(checkpoint_root), "trained", "trav"))
+C.pretrained_model = osp.join(
+    trav_dir, "DFormerTrav-Base_20250807-222159", "epoch-20_miou_80.03.pt"
+)
 C.decoder = "ham"
 C.num_classes = 2
 C.decoder_embed_dim = 512
@@ -44,7 +59,7 @@ C.checkpoint_start_epoch = 250
 C.checkpoint_step = 10
 
 """Path Config"""
-C.log_dir = osp.abspath("checkpoints/trained/trav/" + C.backbone)
+C.log_dir = osp.join(trav_dir, C.backbone)
 C.log_dir = C.log_dir+'_'+time.strftime('%Y%m%d-%H%M%S', time.localtime()).replace(' ','_')
 C.tb_dir = osp.abspath(osp.join(C.log_dir, "tb"))
 C.save_dir = 'output/inferred_masks'

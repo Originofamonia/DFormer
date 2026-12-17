@@ -224,10 +224,9 @@ if __name__ == '__main__':
         if args.amp:
             scaler = torch.amp.GradScaler()
         model = compiled_model
-        # TODO: paths should be from config
         train_loader, val_loader, train_sampler, val_sampler = get_fewshot_loaders(engine, FewShotTravDatasetBinary, config, 
-            s_csv="/home/edward/data/segmentation_indoor_images/labeled_rgbd_pairs.csv",
-            q_csv='/home/edward/data/trav/unlabeled_masks.csv')
+            s_csv=config.labeled_csv,
+            q_csv=config.query_csv)
 
         logger.info(f"Val dataset len:{len(val_loader)*int(args.gpus)}")
         niters_per_epoch = len(train_loader)

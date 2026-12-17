@@ -401,14 +401,27 @@ def get_kfold_loaders(engine, dataset_class, config, csv_file):
     return folds
 
 
+def read_trav_csv(path, data_root):
+    """Resolve paths recorded on the original desktop without modifying shared CSVs."""
+    df = pd.read_csv(path)
+    for column in ("image", "label", "depth", "img_path", "depth_path"):
+        if column in df:
+            df[column] = df[column].map(
+                lambda value: value.replace("/home/edward/data/", data_root + "/", 1)
+                if isinstance(value, str) and value.startswith("/home/edward/data/")
+                else value
+            )
+    return df
+
+
 def get_unlabeled_loaders(engine, dataset_class, config, labeled_csv, unlabeled_csv):
     """
     Fully supervised train on all labeled RGB-D pairs
     Test on all unlabeled pairs
     """
-    labeled_df = pd.read_csv(labeled_csv)
+    labeled_df = read_trav_csv(labeled_csv, config.data_root)
     train_df = labeled_df[labeled_df['label'].notna() & (labeled_df['label'] != '')]
-    val_df = pd.read_csv(unlabeled_csv)
+    val_df = read_trav_csv(unlabeled_csv, config.data_root)
     val_df.rename(columns={'depth_path': 'depth', 'img_path': 'image'}, inplace=True)
 
     data_setting = {
@@ -477,9 +490,9 @@ def get_fewshot_loaders(engine, dataset_class, config, s_csv, q_csv):
     Fully supervised train on all labeled RGB-D pairs
     Test on all unlabeled pairs
     """
-    s_df = pd.read_csv(s_csv)
+    s_df = read_trav_csv(s_csv, config.data_root)
     s_df = s_df[s_df['label'].notna() & (s_df['label'] != '')]
-    q_df = pd.read_csv(q_csv)
+    q_df = read_trav_csv(q_csv, config.data_root)
     # q_df.rename(columns={'depth_path': 'depth', 'img_path': 'image'}, inplace=True)
 
     data_setting = {

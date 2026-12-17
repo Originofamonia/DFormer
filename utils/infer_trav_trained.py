@@ -198,8 +198,8 @@ if __name__ == '__main__':
 
         model = compiled_model
         train_loader, val_loader, train_sampler, val_sampler = get_unlabeled_loaders(engine, TravRGBDLabeledDataset, config, 
-            labeled_csv="/home/edward/data/segmentation_indoor_images/labeled_rgbd_pairs.csv",
-            unlabeled_csv='/home/edward/data/trav/unlabeled_image_depth_pair.csv')
+            labeled_csv=config.labeled_csv,
+            unlabeled_csv=config.unlabeled_csv)
 
         logger.info(f"Val dataset len:{len(val_loader)*int(args.gpus)}")
 

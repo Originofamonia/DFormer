@@ -77,14 +77,15 @@ We invite all to contribute in making it more acessible and useful. If you have 
 
 **0. Install**
 
-Install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root on Linux x86_64.
+Install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root on Linux x86_64 or ARM64 (aarch64).
 
 ```bash
 uv sync --locked
 uv run --locked python utils/infer_trav_trained.py --help
 ```
 
-uv creates `.venv` with Python 3.12 and PyTorch 2.5.1 for CUDA 12.4.
+uv creates `.venv` with Python 3.12. On x86_64 it installs PyTorch 2.5.1 for CUDA 12.4.
+On ARM64 it installs PyTorch 2.9.1 for CUDA 13.0.
 Select `.venv/bin/python` in your editor. The shell scripts below use uv directly.
 GPU workloads require a compatible NVIDIA driver.
 
