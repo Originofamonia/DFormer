@@ -77,9 +77,6 @@ def get_trav_trainable_layers(weight_group, module, norm_layer, lr, logger):
     depth_module = module.encoder_backbone.attn_expand_e
     # fusion_stages = module.encoder_backbone.stages[0]
     decoder_module = module.decode_head
-    num_decoder = sum(p.numel() for p in decoder_module.parameters())
-    print(f'decoder params: {num_decoder}')
-    exit()
     for submodule in [depth_module, decoder_module]:
         for m in submodule.modules():
             total_trainable_params += sum(p.numel() for p in m.parameters() if p.requires_grad)

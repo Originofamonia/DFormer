@@ -252,7 +252,7 @@ class DFormer(BaseModule):
         #     self.add_module(layer_name, layer)
 
     def init_weights(self, pretrained):
-        _state_dict = torch.load(pretrained, weights_only=False)
+        _state_dict = torch.load(pretrained, map_location="cpu", weights_only=False)
         if 'state_dict_ema' in _state_dict.keys():
             _state_dict=_state_dict['state_dict_ema']
         else:
@@ -406,7 +406,7 @@ class DFormerTrav(BaseModule):
             cur += depths[i]
 
     def init_weights(self, pretrained):
-        _state_dict = torch.load(pretrained, weights_only=False)
+        _state_dict = torch.load(pretrained, map_location="cpu", weights_only=False)
         if 'state_dict_ema' in _state_dict.keys():
             _state_dict = _state_dict['state_dict_ema']
         elif 'model' in _state_dict.keys():
@@ -423,6 +423,13 @@ class DFormerTrav(BaseModule):
         
         if list(state_dict.keys())[0].startswith('module.'):
             state_dict = {k[7:]: v for k, v in state_dict.items()}
+
+        # Full segmentation checkpoints include the decoder as well.
+        if any(k.startswith("encoder_backbone.") for k in state_dict):
+            state_dict = {
+                k.removeprefix("encoder_backbone."): v
+                for k, v in state_dict.items() if k.startswith("encoder_backbone.")
+            }
 
         load_state_dict(self, state_dict, strict=False)
         # No, don't freeze here

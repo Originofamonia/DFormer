@@ -7,8 +7,8 @@ NODE_RANK=${NODE_RANK:-0}
 PORT=${PORT:-29958}
 MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
 
-PYTHONPATH="$(dirname $0)/..":$PYTHONPATH \
-python -m torch.distributed.launch \
+PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" \
+uv run --locked python -m torch.distributed.launch \
     --use-env \
     --nnodes=$NNODES \
     --node_rank=$NODE_RANK \

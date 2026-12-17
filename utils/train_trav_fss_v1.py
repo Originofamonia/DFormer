@@ -149,7 +149,11 @@ if __name__ == '__main__':
             BatchNorm2d = nn.BatchNorm2d
             logger.info("using regular bn")
 
-        device = torch.device(config.device if torch.cuda.is_available() else "cpu")
+        if not torch.cuda.is_available():
+            raise RuntimeError("Few-shot training requires a visible CUDA GPU.")
+        device = torch.device("cuda", engine.local_rank) if engine.distributed else torch.device(config.device)
+        torch.cuda.set_device(device)
+        logger.info(f"Training on {device} ({torch.cuda.get_device_name(device)})")
         model = segmodel(
             cfg=config,
             criterion=criterion,

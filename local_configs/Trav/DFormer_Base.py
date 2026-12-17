@@ -2,7 +2,7 @@ from .._base_.datasets.Trav import *
 
 """ Settings for network, this would be different for each kind of model"""
 C.use_wandb = False
-C.device = 'cuda:1'  # Change to 'cuda:1' for GPU 0
+C.device = 'cuda:0'  # First visible GPU
 C.backbone = "DFormerTrav-Base"  # Remember change the path below.
 # C.pretrained_model = "checkpoints/pretrained/DFormerTrav_Base_epoch-1_miou_61.19.pt"
 C.pretrained_model = "checkpoints/trained/trav/DFormerTrav-Base_20250807-222159/epoch-20_miou_80.03.pt"

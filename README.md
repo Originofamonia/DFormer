@@ -77,18 +77,19 @@ We invite all to contribute in making it more acessible and useful. If you have 
 
 **0. Install**
 
+Install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root on Linux x86_64.
+
 ```bash
-conda create -n dformer python=3.12 -y
-conda activate dformer
-
-# CUDA 12.4
-conda install pytorch torchvision torchaudio pytorch-cuda=12.4 -c pytorch -c nvidia
-
-pip install mmcv
-
-pip install tqdm opencv-python scipy tensorboardX tabulate easydict ftfy regex pandas python-pptx
+uv sync --locked
+uv run --locked python utils/infer_trav_trained.py --help
 ```
 
+uv creates `.venv` with Python 3.12 and PyTorch 2.5.1 for CUDA 12.4.
+Select `.venv/bin/python` in your editor. The shell scripts below use uv directly.
+GPU workloads require a compatible NVIDIA driver.
+
+The environment uses `mmcv-lite`. The optional `models/losses/focal_loss.py`
+requires compiled `mmcv.ops`, which this environment does not include.
 
 **1. Download Datasets and Checkpoints.**
 
@@ -205,13 +206,13 @@ bash infer.sh
 **5. FLOPs & Parameters.**
 
 ```
-PYTHONPATH="$(dirname $0)/..":$PYTHONPATH python benchmark.py --config local_configs.NYUDepthv2.DFormer_Large
+uv run --locked python -m utils.benchmark --config local_configs.NYUDepthv2.DFormer_Large
 ```
 
 **6. Latency.**
 
 ```
-PYTHONPATH="$(dirname $0)/..":$PYTHONPATH python utils/latency.py --config local_configs.NYUDepthv2.DFormer_Large
+uv run --locked python -m utils.latency --config local_configs.NYUDepthv2.DFormer_Large
 ```
 
 ps: The latency highly depends on the devices. It is recommended to compare the latency on the same devices. 
